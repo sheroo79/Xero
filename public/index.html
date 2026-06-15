@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XeroBridge</title>
+  <style>
+    /* ── Polaris tokens ── */
+    :root {
+      --p-bg: #f6f6f7;
+      --p-surface: #ffffff;
+      --p-border: #e1e3e5;
+      --p-border-strong: #c9cccf;
+      --p-text: #202223;
+      --p-text-sub: #6d7175;
+      --p-green: #008060;
+      --p-green-hover: #006e52;
+      --p-green-bg: #f1f8f5;
+      --p-green-border: #95c9b4;
+      --p-red: #d72c0d;
+      --p-red-bg: #fff4f4;
+      --p-yellow-bg: #fff5ea;
+      --p-yellow-border: #ffc96b;
+      --p-purple: #5c6ac4;
+      --p-radius: 8px;
+      --p-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--p-font);
+      background: var(--p-bg);
+      color: var(--p-text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #1a1a1a;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+    }
+    .topbar-logo {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .topbar-logo span { color: #95c9b4; }
+    .topbar-badge {
+      background: #2a2a2a;
+      color: #95c9b4;
+      border: 1px solid #3a3a3a;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .live-dot { width: 6px; height: 6px; background: #95c9b4; border-radius: 50%; animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Layout ── */
+    .page { max-width: 1000px; margin: 0 auto; padding: 20px 16px; }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--p-text-sub);
+      margin-bottom: 8px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius);
+      margin-bottom: 16px;
+    }
+    .card-body { padding: 16px; }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--p-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--p-text); }
+
+    /* ── Connection row ── */
+    .conn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .conn-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .conn-card.connected { border-color: var(--p-green-border); background: var(--p-green-bg); }
+    .conn-left { display: flex; align-items: center; gap: 10px; }
+    .conn-label { font-size: 11px; color: var(--p-text-sub); margin-bottom: 1px; }
+    .conn-status { font-size: 13px; font-weight: 600; color: var(--p-red); }
+    .conn-status.ok { color: var(--p-green); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      white-space: nowrap;
+      font-family: var(--p-font);
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(.99); }
+
+    .btn-primary { background: var(--p-green); color: #fff; border-color: var(--p-green); }
+    .btn-primary:hover:not(:disabled) { background: var(--p-green-hover); }
+
+    .btn-secondary { background: var(--p-surface); color: var(--p-text); border-color: var(--p-border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--p-bg); }
+
+    .btn-plain { background: transparent; color: var(--p-green); border-color: transparent; padding: 7px 10px; }
+    .btn-plain:hover:not(:disabled) { background: var(--p-green-bg); }
+
+    .btn-purple { background: var(--p-purple); color: #fff; border-color: var(--p-purple); }
+    .btn-purple:hover:not(:disabled) { background: #4959bd; }
+
+    .btn-full { width: 100%; justify-content: center; padding: 9px; }
+
+    /* ── Workflow grid ── */
+    .wf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+    /* ── Flow pills ── */
+    .flow { display: flex; align-items: center; gap: 6px; margin: 10px 0 14px; flex-wrap: wrap; }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-green { background: #e3f1ec; color: #006e52; }
+    .pill-blue  { background: #e8edfb; color: #3c52c3; }
+    .pill-yellow{ background: #fff5ea; color: #7d4e00; }
+    .arrow { color: var(--p-border-strong); font-size: 12px; }
+
+    /* ── Form ── */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--p-text); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--p-border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--p-font);
+      color: var(--p-text);
+      background: var(--p-surface);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--p-purple); box-shadow: 0 0 0 2px #e8edfb; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+    .step { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--p-text-sub); line-height: 1.4; }
+    .step-n {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--p-bg); border: 1px solid var(--p-border-strong);
+      color: var(--p-text-sub); font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* ── Sync result ── */
+    #syncResult { margin-top: 10px; }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .banner-success { background: var(--p-green-bg); border: 1px solid var(--p-green-border); color: #006e52; }
+    .banner-warning { background: var(--p-yellow-bg); border: 1px solid var(--p-yellow-border); color: #7d4e00; margin-top: 6px; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--p-text-sub);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--p-border);
+    }
+    tbody td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--p-border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--p-bg); }
+
+    .code-tag {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      background: var(--p-bg);
+      border: 1px solid var(--p-border);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .qty-badge { padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .qty-low { background: var(--p-red-bg); color: var(--p-red); }
+    .qty-ok  { background: var(--p-green-bg); color: var(--p-green); }
+    .tracked-tag {
+      font-size: 11px; font-weight: 600;
+      background: #e8edfb; color: var(--p-purple);
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .empty-cell { text-align: center; color: var(--p-text-sub); padding: 28px !important; }
+
+    /* ── Log ── */
+    .log-wrap { background: #1a1a1a; border-radius: var(--p-radius); overflow: hidden; }
+    .log-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .log-title { font-size: 12px; font-weight: 600; color: #a0a0a0; }
+    .log-body {
+      padding: 12px 14px;
+      height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-body::-webkit-scrollbar { width: 3px; }
+    .log-body::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+    .log-row { display: flex; gap: 10px; font-size: 12px; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .log-t { color: #4a4a4a; flex-shrink: 0; }
+    .log-m { line-height: 1.4; }
+    .log-m.order_received  { color: #7dd3fc; }
+    .log-m.invoice_created { color: #6ee7b7; }
+    .log-m.inventory_reduced,.log-m.inventory_updated { color: #fcd34d; }
+    .log-m.sync_started    { color: #c4b5fd; }
+    .log-m.item_synced     { color: #6ee7b7; }
+    .log-m.sync_complete   { color: #6ee7b7; font-weight: 700; }
+    .log-m.error           { color: #fca5a5; }
+    .log-m.xero_connected,.log-m.shopify_connected { color: #6ee7b7; font-weight: 700; }
+    .log-empty { color: #4a4a4a; font-size: 12px; font-family: monospace; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 11px 16px; border-radius: 6px; color: #fff;
+      font-size: 13px; font-weight: 600;
+      box-shadow: 0 2px 12px rgba(0,0,0,.15);
+      animation: toastIn .2s ease; z-index: 999;
+    }
+    .toast.success { background: var(--p-green); }
+    .toast.error   { background: var(--p-red); }
+    @keyframes toastIn { from{transform:translateY(6px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+    @media(max-width:680px){
+      .conn-grid,.wf-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-logo">Xero<span>Bridge</span></div>
+  <div class="topbar-badge"><div class="live-dot"></div> Live</div>
+</div>
+
+<div class="page">
+
+  <!-- Connections -->
+  <div class="section-label" style="margin-top:4px">Connections</div>
+  <div class="conn-grid">
+    <div class="conn-card" id="xeroCard">
+      <div class="conn-left">
+        <div>
+          <div class="conn-label">Xero Accounting</div>
+          <div class="conn-status" id="xeroStatus">Not connected</div>
+        </div>
+      </div>
+      <a href="/auth/xero"><button class="btn btn-secondary" id="xeroBtn">Connect</button></a>
+    </div>
+    <div class="conn-card" id="shopifyCard">
+      <div class="conn-left">
+        <div>
+          <div class="conn-label">Shopify Store</div>
+          <div class="conn-status" id="shopifyStatus">Not connected</div>
+        </div>
+      </div>
+      <a href="/auth/shopify"><button class="btn btn-secondary" id="shopifyBtn">Connect</button></a>
+    </div>
+  </div>
+
+  <!-- Workflows -->
+  <div class="section-label">Workflows</div>
+  <div class="wf-grid">
+
+    <!-- Part 1 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">1 — Shopify → Xero</div>
+      </div>
+      <div class="card-body">
+        <div class="flow">
+          <span class="pill pill-green">Order</span>
+          <span class="arrow">→</span>
+          <span class="pill pill-yellow">Invoice</span>
+          <span class="arrow">→</span>
+          <span class="pill pill-blue">Stock ↓</span>
+        </div>
+
+        <div class="field">
+          <label>Customer name</label>
+          <input type="text" id="customerName" value="Ahmed Khan" />
+        </div>
+        <div class="field">
+          <label>Product</label>
+          <select id="itemSelect"><option>— Connect Xero first —</option></select>
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <input type="number" id="orderQty" value="2" min="1" />
+        </div>
+
+        <button class="btn btn-primary btn-full" id="placeOrderBtn" onclick="placeOrder()">
+          Place order
+        </button>
+      </div>
+    </div>
+
+    <!-- Part 2 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">2 — Xero → Shopify</div>
+      </div>
+      <div class="card-body">
+        <div class="flow">
+          <span class="pill pill-blue">Xero stock</span>
+          <span class="arrow">→</span>
+          <span class="pill pill-green">Sync</span>
+          <span class="arrow">→</span>
+          <span class="pill pill-green">Shopify ✓</span>
+        </div>
+
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div>Change inventory in Xero manually.</div>
+          <div class="step"><div class="step-n">2</div>Click <strong>Sync inventory</strong> below.</div>
+          <div class="step"><div class="step-n">3</div>Shopify stock updates to match Xero.</div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="syncBtn" onclick="syncInventory()" style="margin-bottom:8px">
+          Sync inventory
+        </button>
+        <button class="btn btn-purple btn-full" id="importBtn" onclick="importProducts()">
+          Import Xero products → Shopify
+        </button>
+
+        <div id="syncResult"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Inventory table -->
+  <div class="section-label">Xero inventory</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <div class="card-title">Live view</div>
+      <button class="btn btn-plain" onclick="loadInventory()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code (SKU)</th>
+            <th>Name</th>
+            <th>Qty on hand</th>
+            <th>Price</th>
+            <th>Tracked</th>
+          </tr>
+        </thead>
+        <tbody id="invBody">
+          <tr><td class="empty-cell" colspan="5">Connect Xero to view inventory</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="section-label">Activity log</div>
+  <div class="log-wrap">
+    <div class="log-head">
+      <div class="live-dot"></div>
+      <div class="log-title">Live events</div>
+    </div>
+    <div class="log-body" id="logBody">
+      <div class="log-empty">Waiting for events…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let inventoryItems = [];
+  let logEmpty = true;
+
+  async function checkStatus() {
+    try {
+      const s = await fetch('/api/status').then(r => r.json());
+      setConn('xero', s.xero);
+      setConn('shopify', s.shopify);
+      if (s.xero) loadInventory();
+    } catch {}
+  }
+
+  function setConn(name, ok) {
+    const card   = document.getElementById(name + 'Card');
+    const status = document.getElementById(name + 'Status');
+    const btn    = document.getElementById(name + 'Btn');
+    card.classList.toggle('connected', ok);
+    status.textContent = ok ? 'Connected' : 'Not connected';
+    status.className   = 'conn-status' + (ok ? ' ok' : '');
+    btn.textContent    = ok ? 'Reconnect' : 'Connect';
+  }
+
+  async function loadInventory() {
+    try {
+      const items = await fetch('/api/inventory').then(r => r.json());
+      if (items.error) return;
+      inventoryItems = items;
+      const tbody = document.getElementById('invBody');
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td class="empty-cell" colspan="5">No items in Xero</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(i => `
+        <tr>
+          <td><span class="code-tag">${esc(i.code)}</span></td>
+          <td style="font-weight:500">${esc(i.name)}</td>
+          <td><span class="qty-badge ${i.quantity <= 5 ? 'qty-low' : 'qty-ok'}">${i.quantity}</span></td>
+          <td>$${(i.price||0).toFixed(2)}</td>
+          <td>${i.isTracked ? '<span class="tracked-tag">Tracked</span>' : '<span style="color:var(--p-border-strong)">—</span>'}</td>
+        </tr>`).join('');
+
+      const sel = document.getElementById('itemSelect');
+      sel.innerHTML = items.map(i =>
+        `<option value="${esc(i.code)}" data-price="${i.price}">${esc(i.name)} (${esc(i.code)}) — ${i.quantity} in stock</option>`
+      ).join('');
+    } catch {}
+  }
+
+  async function placeOrder() {
+    const btn   = document.getElementById('placeOrderBtn');
+    const code  = document.getElementById('itemSelect').value;
+    const qty   = parseInt(document.getElementById('orderQty').value);
+    const name  = document.getElementById('customerName').value.trim() || 'Demo Customer';
+    const price = parseFloat(document.getElementById('itemSelect').selectedOptions[0]?.dataset.price || 0);
+    if (!code) return showToast('Select a product', 'error');
+    if (!qty || qty < 1) return showToast('Enter a valid quantity', 'error');
+    btn.disabled = true; btn.textContent = 'Placing order…';
+    try {
+      const r = await fetch('/simulate/shopify-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerName: name, items: [{ itemCode: code, quantity: qty, unitPrice: price }] }),
+      }).then(res => res.json());
+      if (r.error) throw new Error(typeof r.error === 'string' ? r.error : JSON.stringify(r.error));
+      showToast(`Order #${r.shopifyOrderNumber} + ${r.invoiceNumber} created`, 'success');
+      setTimeout(loadInventory, 1200);
+    } catch (err) { showToast(err.message.substring(0,80), 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Place order'; }
+  }
+
+  async function syncInventory() {
+    const btn = document.getElementById('syncBtn');
+    btn.disabled = true; btn.textContent = 'Syncing…';
+    try {
+      const r = await fetch('/sync-inventory', { method: 'POST' }).then(res => res.json());
+      if (r.error) throw new Error(typeof r.error === 'string' ? r.error : JSON.stringify(r.error));
+      document.getElementById('syncResult').innerHTML = `
+        <div class="banner banner-success" style="margin-top:10px">
+          ${r.synced} item(s) updated in Shopify.
+        </div>
+        ${r.noMatch ? `<div class="banner banner-warning">${r.noMatch} item(s) had no SKU match.</div>` : ''}`;
+      showToast(`${r.synced} item(s) synced`, 'success');
+    } catch (err) { showToast(err.message.substring(0,80), 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Sync inventory'; }
+  }
+
+  async function importProducts() {
+    const btn = document.getElementById('importBtn');
+    btn.disabled = true; btn.textContent = 'Importing…';
+    try {
+      const r = await fetch('/import-products', { method: 'POST' }).then(res => res.json());
+      if (r.error) throw new Error(typeof r.error === 'string' ? r.error : JSON.stringify(r.error));
+      document.getElementById('syncResult').innerHTML = `
+        <div class="banner banner-success" style="margin-top:10px">
+          ${r.imported} product(s) imported to Shopify.${r.skipped ? ` ${r.skipped} already existed.` : ''}
+        </div>`;
+      showToast(`${r.imported} product(s) imported`, 'success');
+    } catch (err) { showToast(err.message.substring(0,80), 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Import Xero products → Shopify'; }
+  }
+
+  const es = new EventSource('/events');
+  const logBody = document.getElementById('logBody');
+  es.onmessage = (e) => {
+    const ev = JSON.parse(e.data);
+    if (logEmpty) { logBody.innerHTML = ''; logEmpty = false; }
+    const t = new Date(ev.time).toLocaleTimeString('en-US', { hour12: false });
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.innerHTML = `<span class="log-t">${t}</span><span class="log-m ${ev.type}">${esc(ev.message)}</span>`;
+    logBody.appendChild(row);
+    logBody.scrollTop = logBody.scrollHeight;
+    if (['inventory_reduced','sync_complete','item_synced'].includes(ev.type)) setTimeout(loadInventory, 600);
+    if (['xero_connected','shopify_connected'].includes(ev.type)) checkStatus();
+  };
+
+  function esc(s) {
+    return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function showToast(msg, type='success') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  checkStatus();
+  const p = new URLSearchParams(location.search);
+  if (p.get('status') === 'xero_connected') showToast('Xero connected', 'success');
+  if (p.get('status') === 'shopify_connected') showToast('Shopify connected', 'success');
+  if (p.get('status')) history.replaceState({}, '', '/');
+</script>
+</body>
+</html>
