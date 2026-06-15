@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:developer.xero.com)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:3000/inventory/update/ITEM001\" -Method PUT -ContentType \"application/json\" -Body '{\"name\":\"Updated Product\",\"salesPrice\":750,\"purchasePrice\":400}')",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:3000/inventory\" -Method GET)"
+    ]
+  }
+}
